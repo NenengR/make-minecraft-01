@@ -30,7 +30,20 @@
       }
       const now = ctx.currentTime;
 
-      if (type === 'jump') {
+      if (type === 'plant') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(500, now);
+        osc.frequency.exponentialRampToValueAtTime(700, now + 0.1);
+        gain.gain.setValueAtTime(0.00002, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.00002, now + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === 'jump') {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -105,6 +118,19 @@
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.04);
+      } else if (type === 'beacon') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(330, now + 0.3);
+        gain.gain.setValueAtTime(0.00003, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.00003, now + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
       }
     },
 
@@ -128,6 +154,14 @@
 
     pick: function () {
       if (ready) window.BC.audio.cue('pick');
+    },
+
+    plant: function () {
+      if (ready) window.BC.audio.cue('plant');
+    },
+
+    beacon: function () {
+      if (ready) window.BC.audio.cue('beacon');
     }
   };
 })();

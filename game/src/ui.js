@@ -52,7 +52,10 @@
             <span id="heightLabel">0</span><span class="unit">blok</span>
             <span class="divider">·</span>
             <span id="leafLabel">0</span><span class="unit">pohon</span>
+            <span class="divider">·</span>
+            <span id="sunbloomLabel">0</span><span class="unit">/12</span>
           </div>
+          <div class="beacon-status" id="beaconStatus"></div>
         </div>
       `;
       root.appendChild(hud);
@@ -65,6 +68,8 @@
         <div><b>R</b> — dunia baru</div>
         <div><b>Klik kiri</b> — gali blok · <b>Klik kanan</b> — letak blok</div>
         <div><b>1-5</b> — pilih blok (rumput, tanah, batu, kayu, daun)</div>
+        <div><b>E</b> — tanam seed (vine, crystal, sunbloom)</div>
+        <div>Tujuan: tanam 12 sunbloom sebelum malam!</div>
       `;
       root.appendChild(tips);
 
@@ -106,6 +111,9 @@
         islandLabel: document.getElementById('islandLabel'),
         heightLabel: document.getElementById('heightLabel'),
         leafLabel: document.getElementById('leafLabel'),
+        sunbloomLabel: document.getElementById('sunbloomLabel'),
+        beaconStatus: document.getElementById('beaconStatus'),
+        timerLabel: document.getElementById('timerLabel') || null,
         tips: tips,
         pauseBar: pauseBar,
         resumeBtn: resumeBtn,
@@ -181,6 +189,43 @@
       if (document.pointerLockElement !== canvas && BC.gameStarted) {
         try { canvas.requestPointerLock(); } catch (e) {}
       }
+    },
+
+    // Update jumlah sunbloom di HUD.
+    updateSunbloomCount: function () {
+      if (!this.hud) return;
+      const count = BC.seeds ? BC.seeds.countSunbloom() : 0;
+      const needed = 12;
+      if (this.sunbloomLabel) {
+        this.sunbloomLabel.textContent = count + '/' + needed;
+      }
+      
+      // Update beacon status.
+      this.updateBeaconStatus();
+    },
+
+    // Update status beacon di HUD.
+    updateBeaconStatus: function () {
+      if (!this.beaconStatus) return;
+      const count = BC.seeds ? BC.seeds.countSunbloom() : 0;
+      const needed = 12;
+      const isActive = BC.beacon && BC.beacon.isActive();
+      
+      if (isActive) {
+        this.beaconStatus.innerHTML = '<span class="beacon-active">Beacon menyala!</span>';
+      } else if (count >= needed) {
+        this.beaconStatus.innerHTML = '<span class="beacon-ready">Siap nyala</span>';
+      } else {
+        this.beaconStatus.innerHTML = '';
+      }
+    },
+
+    // Update timer malam.
+    updateTimer: function (remaining) {
+      if (!this.timerLabel) return;
+      const mins = Math.floor(remaining / 60);
+      const secs = Math.floor(remaining % 60);
+      this.timerLabel.textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
     }
   };
 
@@ -256,6 +301,9 @@
       .stats { font-size: 13px; color: #c0582c; }
       .unit { font-size: 11px; opacity: 0.65; }
       .divider { margin: 0 6px; opacity: 0.4; }
+      .beacon-status { font-size: 11px; margin-top: 4px; min-height: 14px; }
+      .beacon-active { color: #ff8800; font-weight: bold; text-shadow: 0 0 8px rgba(255,136,0,0.6); }
+      .beacon-ready { color: #88ddff; font-style: italic; }
       .tips {
         bottom: 72px; left: 50%; transform: translateX(-50%);
         pointer-events: none;

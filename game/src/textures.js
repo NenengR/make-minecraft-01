@@ -15,7 +15,11 @@
     STONE: 3,
     WOOD_SIDE: 4,
     WOOD_TOP: 5,
-    LEAVES: 6
+    LEAVES: 6,
+    VINE: 7,
+    CRYSTAL: 8,
+    SUNBLOOM: 9,
+    BEACON: 10
   };
 
   function randInt(a, b) {
@@ -147,6 +151,62 @@
     for (let i = 0; i < 8; i++) p.px(randInt(0, 15), randInt(0, 15), '#6bbb4d');
   }
 
+  function paintVine(p) {
+    // Rambat hijau di dinding.
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) p.px(x, y, '#3a7a2a');
+    }
+    for (let i = 0; i < 15; i++) {
+      const x = randInt(0, 15);
+      const y = randInt(0, 15);
+      p.px(x, y, '#5a9a3a');
+    }
+    // Beberapa titik lebih terang.
+    for (let i = 0; i < 6; i++) p.px(randInt(0, 15), randInt(0, 15), '#8aca5a');
+  }
+
+  function paintCrystal(p) {
+    // Kristal biru bercahaya.
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) {
+        const bright = (x + y) % 2 === 0;
+        p.px(x, y, bright ? '#88ddff' : '#55aacc');
+      }
+    }
+    for (let i = 0; i < 8; i++) p.px(randInt(0, 15), randInt(0, 15), '#aadfff');
+  }
+
+  function paintSunbloom(p) {
+    // Bunga matahari kuning.
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) p.px(x, y, '#ddaa22');
+    }
+    // Pusat coklat.
+    for (let y = 6; y <= 9; y++) {
+      for (let x = 6; x <= 9; x++) p.px(x, y, '#8a5a2a');
+    }
+    // Kelopak kuning terang.
+    for (let i = 0; i < 12; i++) {
+      const x = randInt(1, 14);
+      const y = randInt(1, 14);
+      p.px(x, y, '#ffdd44');
+      p.px(x + 1, y, '#ffdd44');
+    }
+  }
+
+  function paintBeacon(p) {
+    // Menara beacon oranye.
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) p.px(x, y, '#cc6600');
+    }
+    // Garis horizontal.
+    for (let y = 2; y < TILE - 2; y += 3) {
+      for (let x = 0; x < TILE; x++) p.px(x, y, '#ff8800');
+    }
+    // Titik bersinar.
+    for (let i = 0; i < 10; i++) p.px(randInt(1, 14), randInt(1, 14), '#ffcc44');
+  }
+
   const painters = [
     paintGrassTop,
     paintGrassSide,
@@ -154,7 +214,11 @@
     paintStone,
     paintWoodSide,
     paintWoodTop,
-    paintLeaves
+    paintLeaves,
+    paintVine,
+    paintCrystal,
+    paintSunbloom,
+    paintBeacon
   ];
 
   function createAtlasCanvas() {

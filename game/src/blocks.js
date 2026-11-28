@@ -11,7 +11,11 @@
     DIRT: 2,
     STONE: 3,
     WOOD: 4,
-    LEAVES: 5
+    LEAVES: 5,
+    VINE: 6,
+    CRYSTAL: 7,
+    SUNBLOOM: 8,
+    BEACON: 9
   };
 
   // Corners are listed counter-clockwise as seen from outside.
@@ -67,6 +71,10 @@
   DEFS[IDS.STONE] = { name: 'Batu', top: T.STONE, side: T.STONE, bottom: T.STONE };
   DEFS[IDS.WOOD] = { name: 'Kayu', top: T.WOOD_TOP, side: T.WOOD_SIDE, bottom: T.WOOD_TOP };
   DEFS[IDS.LEAVES] = { name: 'Daun', top: T.LEAVES, side: T.LEAVES, bottom: T.LEAVES };
+  DEFS[IDS.VINE] = { name: 'Rambat', top: T.GRASS_TOP, side: T.GRASS_SIDE, bottom: T.DIRT, isPlant: true };
+  DEFS[IDS.CRYSTAL] = { name: 'Kristal', top: T.STONE, side: T.STONE, bottom: T.STONE, isGlowing: true, color: 0x88ddff };
+  DEFS[IDS.SUNBLOOM] = { name: 'Sunbloom', top: T.STONE, side: T.STONE, bottom: T.STONE, isGlowing: true, color: 0xffdd44 };
+  DEFS[IDS.BEACON] = { name: 'Beacon', top: T.STONE, side: T.STONE, bottom: T.STONE, isGlowing: true, color: 0xff8800, isBeacon: true };
 
   BC.blocks = {
     IDS: IDS,

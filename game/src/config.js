@@ -8,7 +8,10 @@
       islandCount: 3,
       ringRadius: 16,
       islandNames: ['Pulau Fajar', 'Pulau Lumut', 'Pulau Senja'],
-      islandHeights: [9, 10, 8]
+      islandHeights: [9, 10, 8],
+      // Ronde 3: timer malam.
+      nightDuration: 360,  // 6 menit dalam detik
+      dayLength: 360       // juga 6 menit, total siklus 12 menit
     },
     player: {
       radius: 0.32,
@@ -47,7 +50,10 @@
       BC.blocks.STONE,
       BC.blocks.WOOD,
       BC.blocks.LEAVES
-    ]
+    ],
+
+    // Ronde 3: seeds yang bisa ditanam dengan E.
+    seedTypes: ['vine', 'crystal', 'sunbloom']
   };
 
   // Current block the player is holding for placement. Defaults to grass.
@@ -60,7 +66,11 @@
       [BC.blocks.DIRT]: 'Tanah',
       [BC.blocks.STONE]: 'Batu',
       [BC.blocks.WOOD]: 'Kayu',
-      [BC.blocks.LEAVES]: 'Daun'
+      [BC.blocks.LEAVES]: 'Daun',
+      [BC.blocks.VINE]: 'Rambat',
+      [BC.blocks.CRYSTAL]: 'Kristal',
+      [BC.blocks.SUNBLOOM]: 'Sunbloom',
+      [BC.blocks.BEACON]: 'Beacon'
     };
     return byId[id] || '?';
   };

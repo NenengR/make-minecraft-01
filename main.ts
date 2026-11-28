@@ -1,10 +1,14 @@
 #!/usr/bin/env -S node --no-warnings
 
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const REPO = process.cwd();
+// Gunakan path relatif dari lokasi file main.ts, bukan process.cwd()
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const REPO = __dirname;
 const GAME_SRC = join(REPO, 'game');
 const SCREEN_SRC = join(REPO, 'screenshots');
 const OUT = process.env['MAKEFUN_OUTPUT_DIR'] ? process.env['MAKEFUN_OUTPUT_DIR'] : join(REPO, 'out');

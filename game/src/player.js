@@ -277,6 +277,24 @@
         return new THREE.Vector3(pos.x, pos.y + HEIGHT, pos.z);
       },
 
+      _tryPlant: function () {
+        // Raycast ke blok yang ditunjuk, tanam seed di sana.
+        const dir = this.getPlayerDirForClick();
+        const origin = this.getEyePos();
+        const maxDist = 7;
+        const hit = this._raycastBlock(origin, dir, maxDist);
+        if (!hit) return;
+        
+        // Dapatkan tipe seed dari konfigurasi.
+        const seedTypes = BC.config && BC.config.seedTypes ? BC.config.seedTypes : ['crystal'];
+        const typeName = seedTypes[0] || 'crystal';
+        
+        // Tanam.
+        if (BC.seeds && BC.seeds.plant) {
+          BC.seeds.plant(this, hit);
+        }
+      },
+
       _tryMine: function () {
         const dir = this.getPlayerDirForClick();
         const origin = this.getEyePos();
@@ -371,6 +389,10 @@
           case 'KeyA': input.left = true; break;
           case 'KeyD': input.right = true; break;
           case 'Space': input.jump = true; break;
+          case 'KeyE':
+            // Tanam seed di blok yang ditunjuk.
+            this._tryPlant();
+            break;
           case 'Digit1':
             if (BC.config) BC.config.cyclePlaceBlock();
             this._playPickBlock();

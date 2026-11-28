@@ -36,6 +36,8 @@
   <script src="src/player.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/ui.js"></script>
+  <script src="src/seeds.js"></script>
+  <script src="src/beacon.js"></script>
   <script>
     (function () {
       'use strict';
@@ -76,6 +78,17 @@
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
+      // Cahaya beacon (akan diatur nanti).
+      const beaconLight = new THREE.PointLight(0xff8800, 0, 20);
+      beaconLight.position.set(0, 5, 0);
+      scene.add(beaconLight);
+      BC.beaconLight = beaconLight;
+
+      // Pasang beacon light ke sistem beacon.
+      if (BC.beacon && BC.beacon.setLight) {
+        BC.beacon.setLight(beaconLight);
+      }
+
       BC.gameStarted = false;
       BC.resetRequested = false;
       BC.ui = BC.ui.build();
@@ -114,6 +127,17 @@
         BC.ui.attachPlayer(BC.player);
         BC.audio.init();
         canvas.requestPointerLock();
+
+        // Mulai timer malam setelah game dimulai.
+        BC.timer.startNight();
+
+        // Ubah langit jadi gelap (malam).
+        if (scene.background) {
+          scene.background = new THREE.Color(0x0a0a1a);
+        }
+        if (scene.fog) {
+          scene.fog.color.setHex(0x0a0a1a);
+        }
       };
 
       window.addEventListener('pointerlockchange', () => {
@@ -191,6 +215,11 @@
           BC.gameStarted = false;
           BC.resetRequested = true;
           window.location.reload();
+        }
+        // Ronde 3: E untuk menanam seed.
+        if (e.code === 'KeyE' && BC.player && uiState === 'playing') {
+          e.preventDefault();
+          BC.player.keyDown('KeyE');
         }
       });
 

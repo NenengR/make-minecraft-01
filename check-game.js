@@ -275,7 +275,7 @@ ctx.scene = _scene;
 ctx.camera = _camera;
 
 const srcFiles = [
-  'src/config.js', 'src/random.js', 'src/textures.js', 'src/blocks.js',
+  'src/random.js', 'src/textures.js', 'src/blocks.js', 'src/config.js',
   'src/island.js', 'src/mesher.js', 'src/world.js', 'src/render.js',
   'src/main.js', 'src/player.js', 'src/audio.js', 'src/ui.js',
 ];

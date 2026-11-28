@@ -17,6 +17,9 @@
       scene.add(mesh);
       world._mesh = mesh;
 
+      // Tambah titik cahaya untuk blok-blok bercahaya.
+      this._addGlowLights(world);
+
       // Small floating leaves around trees.
       const leaves = [];
       world.islands.forEach(function (island) {
@@ -42,6 +45,65 @@
         });
       });
       world._leaves = leaves;
+    },
+
+    _addGlowLights: function (world) {
+      // Hapus light lama.
+      if (world._glowLights) {
+        for (const light of world._glowLights) {
+          if (light) scene.remove(light);
+        }
+        world._glowLights = null;
+      }
+      
+      // Temukan semua blok bercahaya dan tambahkan point light.
+      const glowLights = [];
+      if (BC.world && BC.world.master) {
+        BC.world.master.forEach((id, key) => {
+          if (id === BC.blocks.IDS.CRYSTAL) {
+            const parts = key.split(',');
+            const x = +parts[0];
+            const y = +parts[1];
+            const z = +parts[2];
+            const color = new THREE.Color(0x88ddff);
+            
+            // Jika ada island origin, gunakan koordinat absolut.
+            let islandOrigin = { x: 0, y: 0, z: 0 };
+            for (const island of (BC.world.islands || [])) {
+              if (island.voxels.has(key)) {
+                islandOrigin = island.origin || { x: 0, y: 0, z: 0 };
+                break;
+              }
+            }
+            
+            const light = new THREE.PointLight(color, 0.3, 8);
+            light.position.set(islandOrigin.x + x, islandOrigin.y + y + 0.5, islandOrigin.z + z);
+            scene.add(light);
+            glowLights.push(light);
+          } else if (id === BC.blocks.IDS.SUNBLOOM) {
+            const parts = key.split(',');
+            const x = +parts[0];
+            const y = +parts[1];
+            const z = +parts[2];
+            const color = new THREE.Color(0xffdd44);
+            
+            let islandOrigin = { x: 0, y: 0, z: 0 };
+            for (const island of (BC.world.islands || [])) {
+              if (island.voxels.has(key)) {
+                islandOrigin = island.origin || { x: 0, y: 0, z: 0 };
+                break;
+              }
+            }
+            
+            const light = new THREE.PointLight(color, 0.5, 10);
+            light.position.set(islandOrigin.x + x, islandOrigin.y + y + 0.5, islandOrigin.z + z);
+            scene.add(light);
+            glowLights.push(light);
+          }
+        });
+      }
+      
+      world._glowLights = glowLights;
     },
 
     shimmy: function (world, t) {

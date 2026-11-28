@@ -48,6 +48,19 @@
         });
       }
 
+      // Tambah beacon di pulau pertama (untuk ronde 3).
+      const firstIsland = islands[0];
+      if (firstIsland) {
+        const bx = Math.round(firstIsland.origin.x);
+        const bz = Math.round(firstIsland.origin.z);
+        const by = firstIsland.topY + 1;
+        const beaconKey = bx + ',' + by + ',' + bz;
+        if (!master.has(beaconKey)) {
+          master.set(beaconKey, BC.blocks.IDS.BEACON);
+          firstIsland.voxels.set(beaconKey, BC.blocks.IDS.BEACON);
+        }
+      }
+
       // Landing position: start near the center of the largest island.
       let landing = islands[0].origin.clone();
       for (const island of islands) {
