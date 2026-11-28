@@ -1,3 +1,4 @@
+// Bloomcraft — gali blok: klik kiri + raycast.
 /* Bloomcraft — gali blok: klik kiri + raycast. */
 // Ronde 2: mining & place blok (lihat player.js _tryMine).
 (function () {

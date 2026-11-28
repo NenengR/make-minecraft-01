@@ -1,3 +1,4 @@
+// Bloomcraft — pemain: WASD jalan, Spasi lompat, mouse putar kamera.
 /* Bloomcraft — pemain: WASD jalan, Spasi lompat, mouse putar kamera. */
 // Ronde 1/2: pemain, kamera, input, raycast.
 (function () {

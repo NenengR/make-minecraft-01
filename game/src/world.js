@@ -1,3 +1,4 @@
+// Bloomcraft — world setup: three floating islands and a shared voxel master map.
 /* Bloomcraft — world setup: three floating islands and a shared voxel master map. */
 // Ronde 1/3: generate pulau + beacon block.
 (function () {

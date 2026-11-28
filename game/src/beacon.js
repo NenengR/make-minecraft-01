@@ -1,3 +1,4 @@
+// Bloomcraft — beacon: nyala saat 12 sunbloom, beri bonus.
 /* Bloomcraft — beacon: nyala saat 12 sunbloom, beri bonus. */
 // Ronde 3: beacon aktif saat 12 sunbloom.
 (function () {

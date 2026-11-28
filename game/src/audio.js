@@ -1,3 +1,4 @@
+// Bloomcraft — suara WebAudio sederhana: loncat dan langkah.
 /* Bloomcraft — suara WebAudio sederhana: loncat dan langkah. */
 // Ronde 2: WebAudio suara mine/place/beacon.
 (function () {
