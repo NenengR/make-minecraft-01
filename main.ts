@@ -1,5 +1,4 @@
 // Ronde 3: generate dossier.json dari game/ + screenshots/.
-#!/usr/bin/env -S node --no-warnings
 
 // Ronde 3: generate dossier.json dari game/ + screenshots/.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
