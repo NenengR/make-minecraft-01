@@ -128,17 +128,58 @@
         BC.audio.init();
         canvas.requestPointerLock();
 
-        // Mulai timer malam setelah game dimulai.
+        // Cek parameter scene dari URL
+      const params = new URLSearchParams(window.location.search);
+      const sceneMode = params.get('scene') || 'default';
+      
+      // Mulai timer malam setelah game dimulai.
+      if (sceneMode !== 'title') {
         BC.timer.startNight();
+      }
 
-        // Ubah langit jadi gelap (malam).
-        if (scene.background) {
-          scene.background = new THREE.Color(0x0a0a1a);
-        }
-        if (scene.fog) {
-          scene.fog.color.setHex(0x0a0a1a);
-        }
-      };
+      // Ubah langit jadi gelap (malam) jika bukan mode title.
+      if (scene.background && sceneMode !== 'title') {
+        scene.background = new THREE.Color(0x0a0a1a);
+      }
+      if (scene.fog && sceneMode !== 'title') {
+        scene.fog.color.setHex(0x0a0a1a);
+      }
+      
+      // Mode scene khusus
+      if (sceneMode === 'title') {
+        // Mode title: hanya tampilkan layar judul, kamera diam
+        BC.gameStarted = false;
+        BC.ui.hideTitle = false;
+        BC.camera.position.set(0, 5, 10);
+        BC.camera.lookAt(0, 0, 0);
+        return;
+      } else if (sceneMode === 'sunbloom') {
+        // Mode sunbloom: kamera diam di depan beacon
+        setTimeout(() => {
+          if (BC.world && BC.world.landingOrigin) {
+            BC.camera.position.set(
+              BC.world.landingOrigin.x + 5,
+              BC.world.landingTop + 3,
+              BC.world.landingOrigin.z + 5
+            );
+            BC.camera.lookAt(
+              BC.world.landingOrigin.x,
+              BC.world.landingTop + 1,
+              BC.world.landingOrigin.z
+            );
+          }
+          // Tunggu rendering selesai
+          setTimeout(() => {
+            BC.render._addGlowLights(BC.world);
+          }, 500);
+        }, 500);
+      }
+      
+      // Mulai game untuk mode play
+      if (sceneMode === 'play') {
+        startGame();
+      }
+    };
 
       window.addEventListener('pointerlockchange', () => {
         const onCanvas = document.pointerLockElement === canvas;
@@ -276,19 +317,136 @@
         startGame();
       });
 
-      // Render judul.
+      // Render judul atau scene mode.
       const titleRender = () => {
         if (BC.gameStarted) return;
-        const t = Date.now() / 1000;
-        camera.position.set(
-          Math.cos(t * 0.25) * 18,
-          14 + Math.sin(t * 0.35) * 3,
-          Math.sin(t * 0.25) * 22 + 8
-        );
-        camera.lookAt(0, 6, 0);
-        renderer.render(scene, camera);
-        requestAnimationFrame(titleRender);
+        
+        const params = new URLSearchParams(window.location.search);
+        const sceneMode = params.get('scene') || 'title';
+        
+        // Jika mode title: kamera berputar pelan
+        if (sceneMode === 'title') {
+          const t = Date.now() / 1000;
+          camera.position.set(
+            Math.cos(t * 0.25) * 18,
+            14 + Math.sin(t * 0.35) * 3,
+            Math.sin(t * 0.25) * 22 + 8
+          );
+          camera.lookAt(0, 6, 0);
+          renderer.render(scene, camera);
+          requestAnimationFrame(titleRender);
+        }
       };
+
+      // Render scene sunbloom (kamera diam berputar pelan)
+      let sunbloomRenderId = null;
+      const sunbloomRender = () => {
+        const params = new URLSearchParams(window.location.search);
+        const sceneMode = params.get('scene') || 'title';
+        
+        if (sceneMode === 'sunbloom' && BC.world && BC.world.landingOrigin) {
+          const t = Date.now() / 1000;
+          
+          // Berputar pelan mengelilingi pulau
+          const radius = 12;
+          const angle = t * 0.15;
+          const height = BC.world.landingTop + 4;
+          
+          camera.position.set(
+            BC.world.landingOrigin.x + Math.cos(angle) * radius,
+            height,
+            BC.world.landingOrigin.z + Math.sin(angle) * radius
+          );
+          camera.lookAt(
+            BC.world.landingOrigin.x,
+            BC.world.landingTop + 1,
+            BC.world.landingOrigin.z
+          );
+          
+          renderer.render(scene, camera);
+          sunbloomRenderId = requestAnimationFrame(sunbloomRender);
+        }
+      };
+
+      // Mulai render yang sesuai dengan scene mode
+      const startSceneRender = () => {
+        // Polyfill URLSearchParams dan window.location jika belum ada (Node.js VM)
+        if (typeof URLSearchParams === 'undefined') {
+          window.URLSearchParams = function(query) {
+            const params = new Map();
+            query.replace(/\?/, '').split('&').forEach(pair => {
+              if (pair) {
+                const [key, val] = pair.split('=');
+                params.set(key, val);
+              }
+            });
+            return {
+              get: (key) => params.get(key) || null,
+              has: (key) => params.has(key),
+              toString: () => [...params.entries()].map(([k,v]) => `${k}=${v}`).join('&')
+            };
+          };
+        }
+        
+        // Polyfill window.location jika belum ada
+        if (typeof window.location === 'undefined' || !window.location.search) {
+          window.location = { search: '' };
+        }
+        
+        const params = new URLSearchParams(window.location.search);
+        const sceneMode = params.get('scene') || 'title';
+        
+        if (sceneMode === 'title') {
+          titleRender();
+        } else if (sceneMode === 'sunbloom') {
+          // Tunggu world siap
+          const checkWorld = () => {
+            if (BC.world && BC.world.landingOrigin) {
+              sunbloomRender();
+            } else {
+              setTimeout(checkWorld, 100);
+            }
+          };
+          checkWorld();
+        } else if (sceneMode === 'play') {
+          // Mode play: langsung generate world dan mulai game
+          if (!BC.world._built) {
+            BC.world._built = true;
+            const seed = (Math.random() * 1e9) | 0;
+            BC.world._rng = BC.random.make(seed);
+            BC.world._worldObj = window.BC.world.generate(BC.world._rng);
+
+            BC.world.islands = BC.world._worldObj.islands;
+            BC.world.master = BC.world._worldObj.master;
+            BC.world.landingOrigin = BC.world._worldObj.landingOrigin;
+            BC.world.landingTop = BC.world._worldObj.landingTop;
+
+            BC.render.build(BC.world);
+          }
+
+          BC.gameStarted = true;
+          BC.ui.hideTitle = true;
+          BC.player = window.BC.player(BC.world.landingOrigin);
+          BC.ui.attachPlayer(BC.player);
+          BC.audio.init();
+          
+          // Mulai timer malam
+          BC.timer.startNight();
+          
+          // Ubah langit gelap
+          if (scene.background) {
+            scene.background = new THREE.Color(0x0a0a1a);
+          }
+          if (scene.fog) {
+            scene.fog.color.setHex(0x0a0a1a);
+          }
+          
+          // Mulai render loop
+          frame(performance.now());
+        }
+      };
+
+      startSceneRender();
 
       // Render loop utama.
       const frame = (now) => {
@@ -380,11 +538,7 @@
       }, { passive: true });
 
       // Booting.
-      if (!BC.gameStarted) {
-        titleRender();
-      } else {
-        frame(performance.now());
-      }
+      startSceneRender();
 
       function isSolid(x, y, z) {
         const v = BC.world.master ? BC.world.master.get(x + ',' + y + ',' + z) : undefined;
