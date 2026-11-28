@@ -52,6 +52,12 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       if (renderer.outputEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
 
+      // Define scene and camera before the inline script uses them.
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      BC.scene = scene;
+      BC.camera = camera;
+
       const skyColor = new THREE.Color(0xbfdcef);
       const fogColor = new THREE.Color(0xcfe9f4);
       renderer.setClearColor(skyColor);
@@ -128,59 +134,7 @@
         BC.ui.attachPlayer(BC.player);
         BC.audio.init();
         canvas.requestPointerLock();
-
-        // Cek parameter scene dari URL
-      const params = new URLSearchParams(window.location.search);
-      const sceneMode = params.get('scene') || 'default';
-      
-      // Mulai timer malam setelah game dimulai.
-      if (sceneMode !== 'title') {
-        BC.timer.startNight();
-      }
-
-      // Ubah langit jadi gelap (malam) jika bukan mode title.
-      if (scene.background && sceneMode !== 'title') {
-        scene.background = new THREE.Color(0x0a0a1a);
-      }
-      if (scene.fog && sceneMode !== 'title') {
-        scene.fog.color.setHex(0x0a0a1a);
-      }
-      
-      // Mode scene khusus
-      if (sceneMode === 'title') {
-        // Mode title: hanya tampilkan layar judul, kamera diam
-        BC.gameStarted = false;
-        BC.ui.hideTitle = false;
-        BC.camera.position.set(0, 5, 10);
-        BC.camera.lookAt(0, 0, 0);
-        return;
-      } else if (sceneMode === 'sunbloom') {
-        // Mode sunbloom: kamera diam di depan beacon
-        setTimeout(() => {
-          if (BC.world && BC.world.landingOrigin) {
-            BC.camera.position.set(
-              BC.world.landingOrigin.x + 5,
-              BC.world.landingTop + 3,
-              BC.world.landingOrigin.z + 5
-            );
-            BC.camera.lookAt(
-              BC.world.landingOrigin.x,
-              BC.world.landingTop + 1,
-              BC.world.landingOrigin.z
-            );
-          }
-          // Tunggu rendering selesai
-          setTimeout(() => {
-            BC.render._addGlowLights(BC.world);
-          }, 500);
-        }, 500);
-      }
-      
-      // Mulai game untuk mode play
-      if (sceneMode === 'play') {
-        startGame();
-      }
-    };
+      };
 
       window.addEventListener('pointerlockchange', () => {
         const onCanvas = document.pointerLockElement === canvas;
@@ -375,7 +329,7 @@
         if (typeof URLSearchParams === 'undefined') {
           window.URLSearchParams = function(query) {
             const params = new Map();
-            query.replace(/\?/, '').split('&').forEach(pair => {
+            query.replace(/\\?/, '').split('&').forEach(pair => {
               if (pair) {
                 const [key, val] = pair.split('=');
                 params.set(key, val);
@@ -423,17 +377,18 @@
             BC.world.landingTop = BC.world._worldObj.landingTop;
 
             BC.render.build(BC.world);
+
+            BC.gameStarted = true;
+            BC.ui.hideTitle = true;
+            BC.player = window.BC.player(BC.world.landingOrigin);
+            BC.ui.attachPlayer(BC.player);
+            BC.audio.init();
+
+            // Mulai timer malam
+            BC.timer.startNight();
+            uiState = 'playing';
           }
 
-          BC.gameStarted = true;
-          BC.ui.hideTitle = true;
-          BC.player = window.BC.player(BC.world.landingOrigin);
-          BC.ui.attachPlayer(BC.player);
-          BC.audio.init();
-          
-          // Mulai timer malam
-          BC.timer.startNight();
-          
           // Ubah langit gelap
           if (scene.background) {
             scene.background = new THREE.Color(0x0a0a1a);
@@ -446,8 +401,6 @@
           frame(performance.now());
         }
       };
-
-      startSceneRender();
 
       // Render loop utama.
       const frame = (now) => {
