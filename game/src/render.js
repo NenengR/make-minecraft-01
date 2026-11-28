@@ -1,4 +1,5 @@
 /* Bloomcraft — raster the voxel master map into one three.js mesh. */
+// Ronde 1/3: build mesh + glow lights.
 (function () {
   'use strict';
   window.BC = window.BC || {};

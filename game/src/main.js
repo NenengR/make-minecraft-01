@@ -1,4 +1,5 @@
 /* Bloomcraft — frame clock, timer malam, dan sistem beacon. */
+// Ronde 3: timer malam 6 menit, win/lose.
 (function () {
   'use strict';
   window.BC = window.BC || {};

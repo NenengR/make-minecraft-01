@@ -1,4 +1,5 @@
 /* Bloomcraft — block types and the cube face table used by the mesher. */
+// Ronde 1/3: IDS + DEFS blocks + VINE/CRYSTAL/SUNBLOOM/BEACON.
 (function () {
   'use strict';
   window.BC = window.BC || {};

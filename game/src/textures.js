@@ -1,4 +1,5 @@
 /* Bloomcraft — procedural pixel-art texture atlas for the block faces. */
+// Ronde 1/3: TILES + painters untuk blok baru (vine/crystal/sunbloom/beacon).
 (function () {
   'use strict';
   window.BC = window.BC || {};

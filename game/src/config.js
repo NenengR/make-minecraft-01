@@ -1,4 +1,5 @@
 /* Bloomcraft — shared tuning constants. */
+// Ronde 1/2/3: konfigurasi world, player, seed types, nightDuration.
 (function () {
   'use strict';
   window.BC = window.BC || {};

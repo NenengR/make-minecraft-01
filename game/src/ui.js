@@ -1,4 +1,5 @@
 /* Bloomcraft — tata letak HUD dan layar judul. */
+// Ronde 1/2/3: HUD title, sunbloom count, beacon, timer.
 (function () {
   'use strict';
   window.BC = window.BC || {};

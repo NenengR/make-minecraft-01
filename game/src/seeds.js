@@ -1,4 +1,5 @@
 /* Bloomcraft — seeds: tanam di blok, tumbuh jadi vine/crystal/sunbloom. */
+// Ronde 3: sistem seeds (tanam E, tumbuh vine/crystal/sunbloom).
 (function () {
   'use strict';
   window.BC = window.BC || {};
