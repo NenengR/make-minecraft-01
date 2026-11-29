@@ -85,13 +85,14 @@
     },
 
     clear: function () {
+      window.BC = window.BC || {};
       if (this._mesh) {
-        scene.remove(this._mesh);
+        BC.scene.remove(this._mesh);
         if (this._mesh.geometry) this._mesh.geometry.dispose();
         this._mesh = null;
       }
       if (this._leaves) {
-        for (const leaf of this._leaves) scene.remove(leaf);
+        for (const leaf of this._leaves) BC.scene.remove(leaf);
         this._leaves = null;
       }
     }

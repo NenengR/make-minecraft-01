@@ -24,7 +24,7 @@
 
   function aabbCollidesAt(px, py, pz) {
     const x0 = Math.floor(px - RAD), x1 = Math.ceil(px + RAD);
-    const y0 = Math.floor(py), y1 = Math.ceil(py + HEIGHT);
+    const y0 = Math.floor(py - RAD) - 1, y1 = Math.ceil(py + HEIGHT - RAD);
     const z0 = Math.floor(pz - RAD), z1 = Math.ceil(pz + RAD);
     for (let x = x0; x <= x1; x++) {
       for (let y = y0; y <= y1; y++) {
@@ -48,7 +48,7 @@
       let candidate;
       if (axis === 'x') candidate = px + sign * inc;
       else if (axis === 'z') candidate = pz + sign * inc;
-      else candidate = py + inc;
+      else candidate = py + sign * inc;
 
       const ok = axis === 'y'
         ? aabbCollidesAt(px, candidate, pz) === false
@@ -108,6 +108,7 @@
     return { px: px, py: py, pz: pz, grounded: grounded, stepped: false };
   }
 
+  window.BC = window.BC || {};
   BC.player = function (startOrigin) {
     const origin = startOrigin || new THREE.Vector3();
     const pos = new THREE.Vector3(origin.x, origin.y, origin.z);
@@ -139,7 +140,7 @@
       setOnGround: function (v) { onGround = v; },
 
       update: function (dt) {
-        if (dt <= 0) return;
+        if (dt <= 0) return { pos: pos, camera: camera, grounded: onGround };
 
         // Snapshot the held block id for placement at tick start so clicks
         // during the tick resolve against a stable value.

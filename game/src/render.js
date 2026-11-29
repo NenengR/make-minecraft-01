@@ -9,14 +9,14 @@
     build: function (world) {
       world.clear();
 
-      const material = BC.textures.createTexture();
+      const material = new THREE.MeshLambertMaterial({ map: BC.textures.createTexture() });
       const geometry = BC.mesher.build(world.master);
 
       const mesh = new THREE.Mesh(geometry, material);
       mesh.receiveShadow = true;
       mesh.castShadow = true;
       mesh.frustumCulled = true;
-      scene.add(mesh);
+      BC.scene.add(mesh);
       world._mesh = mesh;
 
       // Tambah titik cahaya untuk blok-blok bercahaya.
@@ -41,7 +41,7 @@
             );
             leaf.position.set(island.origin.x + x, island.origin.y + y, island.origin.z + z);
             leaf.castShadow = false;
-            scene.add(leaf);
+            BC.scene.add(leaf);
             leaves.push(leaf);
           }
         });
@@ -53,7 +53,7 @@
       // Hapus light lama.
       if (world._glowLights) {
         for (const light of world._glowLights) {
-          if (light) scene.remove(light);
+          if (light) BC.scene.remove(light);
         }
         world._glowLights = null;
       }
@@ -80,7 +80,7 @@
             
             const light = new THREE.PointLight(color, 0.3, 8);
             light.position.set(islandOrigin.x + x, islandOrigin.y + y + 0.5, islandOrigin.z + z);
-            scene.add(light);
+            BC.scene.add(light);
             glowLights.push(light);
           } else if (id === BC.blocks.IDS.SUNBLOOM) {
             const parts = key.split(',');
@@ -99,7 +99,7 @@
             
             const light = new THREE.PointLight(color, 0.5, 10);
             light.position.set(islandOrigin.x + x, islandOrigin.y + y + 0.5, islandOrigin.z + z);
-            scene.add(light);
+            BC.scene.add(light);
             glowLights.push(light);
           }
         });

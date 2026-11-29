@@ -5,6 +5,7 @@
   'use strict';
   window.BC = window.BC || {};
 
+  window.BC = window.BC || {};
   const B = BC.blocks.IDS;
 
   // Block IDs baru untuk seeds.
