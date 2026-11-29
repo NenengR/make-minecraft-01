@@ -22,7 +22,7 @@
         const scale = row.scale;
         const rx = scale + rng.range(-1, 1);
         const rz = scale + rng.range(-1.2, 0.6);
-        const baseY = rng.range(7, 12);
+        const baseY = Math.round(rng.range(7, 12));
         const seed = (rng.next() * 1e9) | 0;
         const treeCount = Math.min(Math.round(scale * 0.55 + rng.range(1, 3)), i === 0 ? 5 : 4);
 
@@ -33,7 +33,8 @@
           rx: rx,
           rz: rz,
           seed: seed,
-          treeCount: treeCount
+          treeCount: treeCount,
+          clearRadius: i === 0 ? 4 : 0
         });
         island.origin = new THREE.Vector3(cx, 0, cz);
         island.radius = Math.max(rx, rz);

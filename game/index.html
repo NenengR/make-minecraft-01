@@ -275,8 +275,20 @@
         const params = new URLSearchParams(window.location.search);
         const sceneMode = params.get('scene') || 'title';
         
-        // Jika mode title: kamera berputar pelan
+        // Jika mode title: bangun dunia dulu, lalu kamera berputar pelan
         if (sceneMode === 'title') {
+          // Bangun world untuk ditampilkan di belakang kartu judul
+          if (!BC.world._built) {
+            BC.world._built = true;
+            const seed = (Math.random() * 1e9) | 0;
+            BC.world._rng = BC.random.make(seed);
+            BC.world._worldObj = window.BC.world.generate(BC.world._rng);
+            BC.world.islands = BC.world._worldObj.islands;
+            BC.world.master = BC.world._worldObj.master;
+            BC.world.landingOrigin = BC.world._worldObj.landingOrigin;
+            BC.world.landingTop = BC.world._worldObj.landingTop;
+            BC.render.build(BC.world);
+          }
           const t = Date.now() / 1000;
           BC.camera.position.set(
             Math.cos(t * 0.25) * 18,
@@ -296,6 +308,9 @@
         const sceneMode = params.get('scene') || 'title';
         
         if (sceneMode === 'sunbloom' && BC.world && BC.world.landingOrigin) {
+          // Sembunyikan kartu judul
+          const ts = document.querySelector('.screen');
+          if (ts) ts.style.display = 'none';
           const t = Date.now() / 1000;
           
           // Berputar pelan mengelilingi pulau
@@ -371,7 +386,7 @@
             }
           };
           checkWorld();
-        } else if (sceneMode === 'play') {
+        } else         if (sceneMode === 'play') {
           // Mode play: langsung generate world dan mulai game
           if (!BC.world._built) {
             BC.world._built = true;
@@ -388,7 +403,10 @@
 
             BC.gameStarted = true;
             BC.ui.hideTitle = true;
-            BC.player = window.BC.player(new THREE.Vector3(BC.world.landingOrigin.x, BC.world.landingTop + 6, BC.world.landingOrigin.z));
+            // Sembunyikan kartu judul secara paksa
+            const ts = document.querySelector('.screen');
+            if (ts) ts.style.display = 'none';
+            BC.player = window.BC.player(new THREE.Vector3(BC.world.landingOrigin.x, BC.world.landingTop + 12, BC.world.landingOrigin.z));
             BC.ui.attachPlayer(BC.player);
 
             // Posisi kamera tanpa perlu menunggu frame loop.
@@ -406,7 +424,7 @@
               // Pandang ke pusat dunia agar mesh terlihat.
               BC.camera.lookAt(
                 BC.world.landingOrigin.x,
-                BC.world.landingTop + 1,
+                BC.world.landingTop + 2,
                 BC.world.landingOrigin.z
               );
             })();
@@ -496,7 +514,7 @@
 
           const lookTarget = new THREE.Vector3(
             BC.player.pos.x + cos * 8,
-            BC.player.pos.y + 2.2,
+            BC.world.landingTop + 2,
             BC.player.pos.z + sin * 8
           );
           cam.lookAt(lookTarget);
